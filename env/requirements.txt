@@ -1,0 +1,42 @@
+# Exact versions used for all final runs (conda env "dsgw", Python 3.11).
+# Install:   pip install -r env/requirements.txt
+# Run on a machine WITH internet (on Tursa: the login node, not a compute node).
+
+# --- JAX + CUDA 12 (GPU) ---
+jax==0.10.2
+jaxlib==0.10.2
+jax-cuda12-plugin==0.10.2
+jax-cuda12-pjrt==0.10.2
+
+# --- GW-JAX packages, pinned to the exact commits used (not on PyPI in this form) ---
+ripplegw @ git+https://github.com/GW-JAX-Team/ripple.git@aff5ec8bd158c952c10812b4c188e28afaf7f27e
+flowMC   @ git+https://github.com/GW-JAX-Team/flowMC.git@3da8d75e7b6b30beb41e8190b407756f31627c47
+# jim: from branch injections_blackjax, which is no longer listed on GitHub; the commit is
+# still downloadable by its FULL hash (checked Dec 2026). Do NOT use `pip install jimGW`:
+# no PyPI release contains HeterodynedPhaseMarginalizedLikelihoodFD.
+# Backup clone on Tursa: ~/hubble/repo/jim
+jimgw    @ git+https://github.com/GW-JAX-Team/jim.git@49fa075a8bfa870d5f525a535e9ac6c267b4ad87
+# blackjax: handley-lab fork, branch nested_sampling, commit = tag v0.1.0-beta (provides blackjax.nss)
+blackjax @ git+https://github.com/handley-lab/blackjax.git@97a6f7f8ece17543598ed224e432ae1cd9b5c3fe
+
+# --- population models / cosmology ---
+chimera-gw==2.0.0
+
+# --- everything else ---
+numpy==2.3.5
+scipy==1.16.3
+pandas==3.0.5
+matplotlib==3.11.1
+h5py==3.16.0
+healpy==1.20.0
+astropy==8.0.1
+gwpy==4.0.1
+gwosc==0.8.3
+requests==2.34.2
+tqdm==4.69.1
+anesthetic==2.14.9
+equinox==0.13.8
+jaxopt==0.8.3
+jaxtyping==0.3.11
+ml_dtypes==0.5.4
+opt_einsum==3.4.0
