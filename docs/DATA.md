@@ -1,7 +1,6 @@
 # Data: what is in `data/` and how to rebuild it
 
-`data/` is **not in git** (≈ 41 GB). On Tursa a full copy is in
-`~/hubble/darksiren/joint_h0_pipeline/data/` (original: `~/hubble/darksiren/pipline/gw_data/data_download/`).
+`data/` is **not in git** (≈ 41 GB).
 To rebuild it from nothing, run the 7 steps below **in this order, from the repo's top
 folder, on a login node** (compute nodes have no internet). Each script's own header
 says more.
@@ -40,6 +39,24 @@ Notes:
   1 from the older eventapi (v1). These only seed the heterodyned likelihood; they are
   not priors.
 - Redshifts used are heliocentric (`z_helio`), not CMB-frame (KNOWN_ISSUES 11).
+
+## How the galaxy files depend on each other
+
+```
+download_glade.py ──► data/glade/GLADE+.txt            raw GLADE+ catalogue (Dálya et al. 2022)
+        │
+        ├─► clean_glade.py ──► glade_plus_clean.h5      galaxies with RA, Dec, z_helio>0, z_err>0
+        │                       └──► used DIRECTLY by the pipeline (p_cat, 22.6 M galaxies)
+        │
+        └─► build_completeness_data.py ──► glade_plus_with_mag.h5   galaxies that have a B magnitude
+                                       └─► mag_limit.txt            assumed B-band limit, m_lim = 19.29
+                    │
+                    ▼
+            build_schechter_completeness.py ──► schechter_completeness.npz
+                                                └──► used by the pipeline: P_compl(z), fR, p_bkg
+```
+
+Step 4 (completeness) is the main open problem: see `KNOWN_ISSUES.md`, issue 0.
 
 ## What each file in `data_prep/` is (all of them are needed)
 

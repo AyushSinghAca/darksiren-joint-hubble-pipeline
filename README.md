@@ -40,7 +40,7 @@ Per-event H0 posteriors are then combined (`combine/`).
 | `diagnostics/` | 6 stand-alone checks (injections, galaxy term, completeness inputs, sky kernel) |
 | `tests/` | `check_paths.py` (CPU, seconds), `check_requirements.py` (env vs requirements, seconds) and `gpu_sanity_test.sh` (GPU, ~2 min) |
 | `env/` | exact package versions + install steps ([`env/INSTALL.md`](env/INSTALL.md)) |
-| `docs/` | `DATA.md`, `HANDOFF.md` (how to run, Tursa notes), `KNOWN_ISSUES.md`, `CHANGELOG.md` |
+| `docs/` | `DATA.md`, `KNOWN_ISSUES.md`, `CHANGELOG.md` |
 | `data/`, `results*/`, `logs/` | local only, **not in git** (≈ 41 GB of data) |
 
 ## Quick start (Tursa)
@@ -48,7 +48,7 @@ Per-event H0 posteriors are then combined (`combine/`).
 Everything is run **from this top folder**.
 
 ```bash
-source ~/hubble/miniforge3/etc/profile.d/conda.sh && conda activate dsgw   # see env/INSTALL.md
+source "${CONDA_SH:-$HOME/miniforge3/etc/profile.d/conda.sh}" && conda activate dsgw   # see env/INSTALL.md
 # data/ must exist: see docs/DATA.md (7 steps, login node)
 python tests/check_paths.py                       # ALL PATHS OK
 sbatch tests/gpu_sanity_test.sh                   # RESULT: PASS
@@ -57,7 +57,7 @@ bash slurm/submit_parallel_events.sh              # all 30 events -> results_fin
 PYTHONPATH=pipeline python combine/combine_nuisance_free.py
 ```
 
-Read [`CLAUDE.md`](CLAUDE.md) (whole process, start to end) and [`docs/HANDOFF.md`](docs/HANDOFF.md) before changing anything.
+Read [`CLAUDE.md`](CLAUDE.md) (whole process, start to end) before changing anything.
 
 ## Main software
 

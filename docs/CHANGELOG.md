@@ -2,6 +2,13 @@
 
 Newest first. Record every change that could affect results, with the evidence.
 
+## 2026-12-30 — repo made portable to other accounts; HANDOFF.md folded into the other docs
+
+Slurm scripts take the conda path from `CONDA_SH` (default `~/miniforge3`); `validate_pointwise_catalog.py` takes `MICE_DATA_DIR`. Paths of the author's Tursa account removed
+from all docs. `docs/HANDOFF.md` removed: run diagram, reference run and tests table moved to
+`CLAUDE.md`, GLADE+ file chain to `docs/DATA.md`, completeness discussion to KNOWN_ISSUES 0.
+No change to any computed result.
+
 ## 2026-12-29 — env/ snapshots removed
 
 `env/dsgw_pip_freeze.txt` and `env/dsgw_env_full.yml` removed: they pointed to files on the
@@ -16,7 +23,7 @@ unchanged. Tested with a short run (see below in this entry once done).
 
 ## 2026-12-26 … 28 — repository clean-up for handover (no change to results)
 
-Built this repo from the summer working folder (`~/hubble/darksiren/pipline/gw_data/`).
+Built this repo from the summer working folder on the author's Tursa account.
 Goal: only the code that is used, clear descriptions, standard layout, data outside git.
 
 **Layout.** Code split into `pipeline/ data_prep/ combine/ diagnostics/ slurm/ tests/ env/
@@ -24,7 +31,7 @@ docs/`; data copied into `data/{glade,strain,injections,gw_bad_data}` (41 GB, sa
 list and sizes as the original) and all paths in the code pointed there. Everything runs
 from the top folder.
 
-**Removed (originals kept on Tursa in `~/*_backup*/`, `~/diagnostics_removed/`, `~/combine_backup/`):**
+**Removed (originals kept by the author):**
 - `combine/combine_results.py` (superseded by `combine_nuisance_free.py`).
 - `diagnostics/`: `check_pgal_discontinuity_at_boundary.py`, `check_completeness_range_vs_H0.py`
   (GW190503-only, covered by `check_full_H0_sweep_pgal.py`), `run_selection_ablation_batch.py`
@@ -39,7 +46,7 @@ from the top folder.
   (nothing read them). 720 → 88 lines.
 - `data_prep/event_ref_params.py`: unused `chirp_mass_and_eta`.
 
-**Removed from data/ (not in git; kept in ~/data_removed/):** `injections/run_registry.json`,
+**Removed from data/ (not in git):** `injections/run_registry.json`,
 `injections/sensitivity_metadata.json`, `strain/metadata/` (old events.csv etc.), `strain/skymaps/`
 (one BAYESTAR skymap from the sky-patch era) — nothing in the code reads them.
 

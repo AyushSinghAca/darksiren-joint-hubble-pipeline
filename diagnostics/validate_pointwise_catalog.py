@@ -31,7 +31,10 @@ import sys
 sys.path.insert(0, ".")
 from pointwise_catalog import p_cat_pointwise  # unchunked version; gives the same result as the chunked one
 
-DATA_DIR = "/home/dp429/dp429/dc-sing4/hubble/darksiren/pipline/OLD_CHIMERA_GPU_experiment_aug2026/data"
+import os, sys
+DATA_DIR = os.environ.get("MICE_DATA_DIR")  # CHIMERA's MICE mock catalogue + mock PE file
+if not DATA_DIR:
+    sys.exit("Set MICE_DATA_DIR to the folder with CHIMERA's MICE mock data (see docs/KNOWN_ISSUES.md, issue 13).")
 
 # ============================================================
 # 1. Load one event's pixel info from the pixelated PE file

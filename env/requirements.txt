@@ -14,7 +14,6 @@ flowMC   @ git+https://github.com/GW-JAX-Team/flowMC.git@3da8d75e7b6b30beb41e819
 # jim: from branch injections_blackjax, which is no longer listed on GitHub; the commit is
 # still downloadable by its FULL hash (checked Dec 2026). Do NOT use `pip install jimGW`:
 # no PyPI release contains HeterodynedPhaseMarginalizedLikelihoodFD.
-# Backup clone on Tursa: ~/hubble/repo/jim
 jimgw    @ git+https://github.com/GW-JAX-Team/jim.git@49fa075a8bfa870d5f525a535e9ac6c267b4ad87
 # blackjax: handley-lab fork, branch nested_sampling, commit = tag v0.1.0-beta (provides blackjax.nss)
 blackjax @ git+https://github.com/handley-lab/blackjax.git@97a6f7f8ece17543598ed224e432ae1cd9b5c3fe

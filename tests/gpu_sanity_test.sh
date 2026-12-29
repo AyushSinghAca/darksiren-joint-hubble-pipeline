@@ -10,7 +10,8 @@
 #SBATCH --mem=32G
 #SBATCH --time=00:30:00
 #SBATCH --output=logs/gpu_sanity_test_%j.out
-source ~/hubble/miniforge3/etc/profile.d/conda.sh
+# conda: set CONDA_SH (e.g. in ~/.bashrc) if your conda.sh is not in ~/miniforge3
+source "${CONDA_SH:-$HOME/miniforge3/etc/profile.d/conda.sh}"
 conda activate dsgw
 # Do NOT load the cluster CUDA module
 module unload cuda/12.3 2>/dev/null

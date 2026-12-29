@@ -15,7 +15,8 @@
 
 mkdir -p logs
 
-source ~/hubble/miniforge3/etc/profile.d/conda.sh
+# conda: set CONDA_SH (e.g. in ~/.bashrc) if your conda.sh is not in ~/miniforge3
+source "${CONDA_SH:-$HOME/miniforge3/etc/profile.d/conda.sh}"
 conda activate dsgw
 
 # use the CUDA libraries installed in the dsgw environment, not the cluster module

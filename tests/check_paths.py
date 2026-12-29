@@ -4,7 +4,7 @@ check_repo_paths.py -- after repoint_paths.py --apply, check that every file pat
 the repo's scripts name really exists under the new layout, and that nothing
 still points to the old names or to gw_data.
 
-    cd ~/hubble/darksiren/joint_h0_pipeline
+    cd <your clone of this repo>
     python ~/check_repo_paths.py
 
 Read-only. Prints OK / MISSING / OLD-NAME lines and a final verdict.

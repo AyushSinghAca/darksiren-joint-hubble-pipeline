@@ -2,7 +2,7 @@
 
 This file is read first by coding assistants (Claude Code, Codex, ...). It gives the whole
 process from an empty account to the final H0 plot, the rules for changing code, and where
-the open work is. More detail: `README.md`, `docs/HANDOFF.md`, `docs/DATA.md`,
+the open work is. More detail: `README.md`, `docs/DATA.md`,
 `docs/KNOWN_ISSUES.md`, `env/INSTALL.md`.
 
 ## What this repo is
@@ -39,15 +39,13 @@ are not yet valid** (see the last section).
 6. **Compute nodes have no internet.** Downloads and `pip install` only on a login node.
 7. Do not run the `data_prep/` build steps on an existing `data/` folder: steps 1, 3 and 4
    overwrite files (see step 2 below). Test changes in a scratch folder.
-8. Do not edit, move or delete `~/hubble/repo/ripple_chan` on Tursa: `dsgw` runs ripple from
-   there (editable install, see `env/INSTALL.md`).
 
 ## The whole process, start to end
 
 ### 1. Environment (login node, once)
 
 ```bash
-source ~/hubble/miniforge3/etc/profile.d/conda.sh        # Miniforge (on Tursa already installed here)
+source ~/miniforge3/etc/profile.d/conda.sh                # your conda (Miniforge), see env/INSTALL.md
 conda create -n dsgw python=3.11 -y
 conda activate dsgw
 pip install -r env/requirements.txt                       # exact versions and git commits
@@ -55,7 +53,9 @@ JAX_PLATFORMS=cpu python -c "import jax, jimgw, blackjax, CHIMERA, anesthetic; p
 #   expect: 0.10.2 True
 JAX_PLATFORMS=cpu python tests/check_requirements.py      # installed env vs requirements + code imports
 ```
-Every new shell afterwards: `source ~/hubble/miniforge3/etc/profile.d/conda.sh && conda activate dsgw`.
+Every new shell afterwards: `source "${CONDA_SH:-$HOME/miniforge3/etc/profile.d/conda.sh}" && conda activate dsgw`.
+If conda is not in `~/miniforge3`, put `export CONDA_SH=<conda>/etc/profile.d/conda.sh` in `~/.bashrc`:
+the Slurm scripts use it.
 Pinned packages and why (jim branch `injections_blackjax`, handley-lab blackjax `v0.1.0-beta`):
 `env/INSTALL.md`.
 
@@ -85,7 +85,8 @@ python data_prep/event_ref_params.py --check-offline --auto-discover   # OK -- a
 sbatch tests/gpu_sanity_test.sh                                        # then: grep RESULT logs/gpu_sanity_test_<jobid>.out
 ```
 
-### 4. Run the pipeline (GPU, Slurm; partition gpu-a100-40, `--qos=low`)
+### 4. Run the pipeline (GPU, Slurm; partition gpu-a100-40, `--qos=low`, set in `slurm/submit_pipeline.sh`
+— change partition, QoS or add `--account` there if your project needs it)
 
 ```bash
 # one event (~1 h on an A100-40)
@@ -138,6 +139,33 @@ Copy a plot to your own computer: `scp tursa:<path>/combined_H0_nuisance_free.pn
 | `diagnostics/validate_pointwise_catalog.py` | our p_cat vs CHIMERA's (needs CHIMERA's MICE mock data, issue 13) |
 | `tests/trace_usage.sh` + `tests/trace_usage.py --report ...` | which repo functions a real run calls (Dec 2026: all of `pipeline/` except `sanity_check`, `p_cat_pointwise`, `verify_weights_api`) |
 
+## How a run works
+
+```
+slurm/submit_parallel_events.sh        loops over data/strain/events/*/, skips events already done,
+   └─ sbatch slurm/submit_pipeline.sh  one GPU job per event (EVENT_NAME, OUTPUT_DIR)
+        └─ python pipeline/run_ns.py
+             ├─ exec pipeline/joint_pipeline_full.py   strain + PSD, priors, ref point,
+             │      selection function, GLADE+ (22.6 M galaxies on the GPU), completeness,
+             │      joint_log_prior / joint_loglikelihood
+             ├─ run_nested_sampling(n_live=500)        blackjax.nss, stops at logZ_live − logZ < −3
+             └─ save  OUTPUT_DIR/posteriors/<event>_posterior.pkl   (the only output; used by combine/)
+```
+
+Reference run (Dec 2026, this repo): GW150914, one A100-40, **61 min**, 12,750 dead points,
+weighted mean H0 = 85.26.
+
+## Tests
+
+| Test | Where | Time | Pass means |
+|---|---|---|---|
+| `python tests/check_paths.py` | login node | seconds | every Python file compiles, every `data/...` path exists, 30 events |
+| `JAX_PLATFORMS=cpu python tests/check_requirements.py` | login node | seconds | installed packages match `env/requirements.txt` and cover every import (a fresh install should be all `ok`) |
+| `sbatch tests/gpu_sanity_test.sh` | GPU | ~1.5 min | builds the full GW150914 likelihood and reproduces log_prior = −47.878231834190814, joint logL = −9.584193515870872 (last digit may vary on the GPU) |
+| `sbatch --export=ALL,EVENT_NAME=GW150914 tests/trace_usage.sh` then `python tests/trace_usage.py --report results_trace/*/used_functions.json` | GPU | ~15–20 min | lists every repo function a real run calls (Dec 2026: all of pipeline/ except sanity_check, p_cat_pointwise, verify_weights_api) |
+| `diagnostics/run_postfix_verification.py` | GPU | 30–60 min | short NS run (n_live = 100) end to end |
+| full event (`submit_pipeline.sh`) | GPU | ~1 h | posterior saved, 0 tracebacks |
+
 ## Where things are
 
 ```
@@ -150,7 +178,7 @@ combine/      combine_nuisance_free.py (main), get_h0_summary.py
 diagnostics/  stand-alone checks (table above)
 tests/        check_paths.py, check_requirements.py, gpu_sanity_test.sh, trace_usage.{py,sh}
 env/          requirements.txt, INSTALL.md
-docs/         HANDOFF.md, DATA.md, KNOWN_ISSUES.md, CHANGELOG.md
+docs/         DATA.md, KNOWN_ISSUES.md, CHANGELOG.md
 ```
 
 ---
@@ -171,7 +199,7 @@ value or changing the likelihood. The main ones, in order:
   z) that is reproduced exactly on every rebuild. GLADE+ is a compilation of catalogues with different
   depths, so completeness has to be defined and estimated properly (per sky pixel?) — read the
   literature (GLADE+ paper, gwcosmo, DarkSirensStat, CHIMERA's mask_completeness) and ask Will.
-  See `docs/HANDOFF.md` section 6.
+  See the discussion under issue 0 in `docs/KNOWN_ISSUES.md`.
 - **Issue 3 — no valid results yet.** Re-run all events after fixing 0 (and deciding on 1).
 - **First, a warm-up (issue 9):** read `pipeline/joint_pipeline_full.py` and clean it up based on
   your own judgement (it still has development leftovers); `sbatch tests/gpu_sanity_test.sh` must still PASS.

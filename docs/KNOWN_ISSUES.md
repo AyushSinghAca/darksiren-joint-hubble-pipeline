@@ -64,6 +64,40 @@ give `curve_fit` bounds and check the fit reproduces the table; use one definiti
 `fR`, `P_compl` and `p_bkg`; keep the old `.npz`; re-run all events.
 Tools: `diagnostics/inspect_completeness_pieces.py`, `diagnostics/check_full_H0_sweep_pgal.py`.
 
+
+**Why completeness is hard for GLADE+, and what has to be decided** (written at the end of the internship):
+
+In the likelihood the galaxy term is `p_gal = fR·p_cat + (1 − P_compl)·p_bkg`: where the
+catalogue is incomplete, the missing galaxies are replaced by a smooth background. So the
+result depends directly on **how complete GLADE+ is at each redshift (and sky position)**.
+
+**This is the main open problem, and it is not solved.** What was done: a single apparent
+magnitude limit for the whole catalogue (m_lim = 19.29 in `mag_limit.txt`) was estimated
+from GLADE+'s own number counts, and completeness was taken as observed / expected galaxies
+(Schechter function) above that limit. This is not correct:
+
+- In astronomy, completeness is normally measured from the **raw survey** (its flux limit,
+  depth map and selection). GLADE+ is not a survey: it is a **compilation** of several
+  catalogues (GWGC, HyperLEDA, 2MASS XSC, 2MPZ, WISExSCOS, SDSS-DR16Q) with different depths
+  in different parts of the sky, so one m_lim for the whole sky is at best a rough average.
+- Estimating m_lim from the catalogue itself and then comparing the catalogue with a model
+  above that same limit gives completeness ≈ 1 almost by construction (KNOWN_ISSUES 0).
+- On top of that, the fitted sigmoid in the `.npz` failed (P_compl ≈ 0.97 at every z).
+
+**What the next person needs to decide** (read the literature and/or ask Will):
+1. What definition of completeness the likelihood actually needs (fraction of all potential
+   host galaxies above some luminosity cut, possibly luminosity-weighted), and
+2. How to estimate it for a compiled catalogue like GLADE+ — e.g. a per-sky-pixel apparent
+   magnitude threshold instead of one global m_lim.
+
+Starting points: the GLADE+ paper (Dálya et al. 2022), which discusses its own completeness;
+how `gwcosmo` (LVK GWTC-3 cosmology analysis; Gray et al.) handles GLADE+ with per-pixel
+magnitude thresholds and an out-of-catalogue term; DarkSirensStat (Finke et al.); CHIMERA's
+own `catalog/completeness.py` (Borghi et al.; its `mask_completeness` class). Then rebuild
+only the last step (`build_schechter_completeness.py` or a replacement) — its inputs
+(`glade_plus_with_mag.h5`, `GLADE+.txt`) are already in `data/glade/` — check fR, P_compl and
+p_bkg use the same definition, and re-run all events. Details: KNOWN_ISSUES 0, 1, 2.
+
 ---
 
 ## 1. GLADE+ redshift depth — O3/O4 events cannot constrain H0
@@ -127,11 +161,9 @@ known H0.
 ## 3. No valid results yet
 
 - No result was made with a correct completeness model (issue 0).
-- On Tursa, `~/hubble/darksiren/pipline/gw_data/`: `results_parallel_fixed/` (27 Aug,
-  7 O1/O2 events, first after the fR fix); `results_parallel_wideH0/` (28 Aug, 30 events,
-  H0 1–200, before the direct-count N_inj); `results_final/` (28 Aug 20:27 → 29 Aug 00:32,
-  30 events, direct N_inj; the completeness files were re-saved afterwards, 29 Aug 16:05,
-  and the logs do not say which version was used). All n_live = 500, CHUNK_SIZE = 400000.
+- The summer runs (Aug 2026: first 7 O1/O2 events, then all 30; n_live = 500, CHUNK_SIZE = 400000)
+  were all made with the broken completeness model. The summer combined result from 30 events,
+  H0 = 108.16 (+11.40 / −10.09), is therefore not valid.
 - `combined_H0_parallel.png` (peak near H0 ≈ 24) predates the fR fix — ignore.
 - The summer LaTeX reports describe fR as unresolved and a joint multi-event sampler that
   was never used; the code in this repo is the reference.
@@ -214,8 +246,8 @@ The catalogue column used is `z_helio`; analyses normally use CMB-frame redshift
 
 ## 13. `validate_pointwise_catalog.py` needs CHIMERA's MICE mock data
 
-It reads from `~/hubble/darksiren/pipline/OLD_CHIMERA_GPU_experiment_aug2026/data`
-(hard-coded `DATA_DIR`), which is not in git. The MICE files come with CHIMERA's example data.
+Set the environment variable `MICE_DATA_DIR` to a folder with CHIMERA's MICE mock catalogue and
+mock PE file (not in git; they come with CHIMERA's example data).
 
 ## 14. Only O1–O3 events can be downloaded
 
