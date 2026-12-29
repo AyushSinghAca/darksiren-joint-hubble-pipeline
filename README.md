@@ -57,10 +57,6 @@ bash slurm/submit_parallel_events.sh              # all 30 events -> results_fin
 PYTHONPATH=pipeline python combine/combine_nuisance_free.py
 ```
 
-Performance note: the galaxy term is summed on the GPU in chunks of `CHUNK_SIZE` = 400,000 galaxies,
-tuned in Aug 2026 for Tursa's A100-40 GPUs with n_live = 500 (fastest size that fits in GPU memory).
-Retune it if you change GPU, n_live or catalogue; it does not change the result.
-
 Read [`CLAUDE.md`](CLAUDE.md) (whole process, start to end) and [`docs/HANDOFF.md`](docs/HANDOFF.md) before changing anything.
 
 ## Main software
