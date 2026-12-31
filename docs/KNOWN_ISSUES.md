@@ -159,7 +159,14 @@ pipeline recovers the right H0. Not done yet; worth discussing with Will first. 
   injected into simulated or real detector noise (e.g. with jim/ripple) and then run as normal events.
 - **Small code changes.** `joint_pipeline_full.py` reads `data/glade/glade_plus_clean.h5` and the
   GLADE+ completeness file; it would need to read the mock catalogue (RA, Dec, z, z_err) and a
-  completeness that matches the mock instead.
+  completeness that matches the mock instead. Also set **Ωm to the mock's value** (MICE: Ωm = 0.25,
+  H0 = 70); the pipeline fixes Ωm = 0.3065, and that mismatch alone would shift H0.
+
+Recommended order: (1) one mock event with a complete mock catalogue — does the posterior contain the
+true H0? (2) 10–30 mock events, combined — the result should sit on the true H0 and get narrower as
+events are added; a drift means a bias in the method. (3) make the mock incomplete on purpose (a
+magnitude cut, or a cut at z ≈ 0.5 like GLADE+) — this tests the completeness treatment (issue 0).
+(4) only then real events with GLADE+.
 
 ## 2. Completeness model and the catalogue-edge jump
 
@@ -276,3 +283,48 @@ The selection function already covers O4a/O4b; add the O4 catalogue names to dow
 `run_ns.py` used to write the samples three times (`posteriors/<event>_posterior.pkl`,
 `ns_results_*.pkl`, an unweighted `ns_samples_*.csv`). It now writes only the posterior file;
 see CHANGELOG. Older result folders still contain the extra files; they can be deleted.
+
+## 16. Neutron-star events (GW170817, GW190425) do not fit this setup
+
+**Status: open (found Dec 2026). Their H0 results should not be used.**
+
+Two of the 30 events are binary neutron stars: GW170817 and GW190425_081805. The pipeline is set up
+for black holes: it uses only **4 s of data** (±2 s around the merger) and the **IMRPhenomPv2**
+waveform, which has no tidal effects. A neutron-star signal lasts minutes above 20 Hz, so most of it
+is cut off, and the waveform model is wrong for it. Either exclude them from the catalogue analysis,
+or treat them separately with a much longer data segment and a tidal waveform (e.g. a NRTidal model).
+Once handled, **GW170817 is a valuable check**: its host galaxy (NGC 4993) and redshift are known, so
+fixing the host gives a bright-siren H0 with a known published answer to compare with.
+
+---
+
+## Further ideas (suggestions, in a sensible order)
+
+**Checks that need almost no new code**
+1. **Compare each event's distance and masses with the LVK's published posteriors** (GWTC). The
+   pipeline also measures d_L, chirp mass, ... If they agree, the strain part (data, PSD, heterodyne
+   reference point) works, independently of any galaxy question.
+2. **"No catalogue" runs (spectral sirens only):** switch the galaxy term off (background only) for a
+   few events. Comparing with and without the catalogue shows how much information really comes from
+   GLADE+, and whether the catalogue pulls H0 somewhere strange.
+3. **Nested-sampling stability:** rerun one event with another random seed and with n_live = 1000; the
+   H0 posterior should not change noticeably.
+4. **GW170817 as a bright siren** (after issue 16): known host and redshift, known published answer.
+
+**Testing the method**
+5. **Mock catalogue tests** — issue 1, option (d). The most important validation.
+
+**Science, once the method is validated**
+6. **Fit the population (masses, rate) together with H0** instead of fixing it (issue 4); probably
+   needs a joint multi-event sampler.
+7. **Better galaxy weighting:** weight galaxies by luminosity (bright galaxies host more mergers), or
+   use K-band instead of B-band.
+8. **Deeper catalogues** for O3/O4 events (e.g. DESI Legacy Survey photometric redshifts), and add
+   **O4 events** (issue 14).
+
+**Making the repo easier to work on**
+9. **CPU smoke tests in the repo:** small synthetic-input tests of the galaxy term, completeness,
+   selection and combine steps (no data, no GPU, ~1 min) so anyone can check the code on a laptop.
+10. **Run them automatically on GitHub** (GitHub Actions) on every push.
+11. **Refactor `joint_pipeline_full.py`** into a function with a config file (issue 9); this makes the
+   mock and no-catalogue variants much easier.

@@ -208,6 +208,10 @@ value or changing the likelihood. The main ones, in order:
   O3+ injections (8); tidying `joint_pipeline_full.py` (9); a peculiar-velocity floor for tiny z_err
   (10); CMB-frame redshifts (11); O4 events (14).
 
+Suggested order of work and more ideas (mock-catalogue tests, comparing with LVK posteriors,
+no-catalogue runs, neutron-star events): end of `docs/KNOWN_ISSUES.md` ("Further ideas") and
+issues 1 (d) and 16.
+
 When you fix one: change the code, pass `tests/gpu_sanity_test.sh` (or update its numbers on
 purpose), re-run the affected events into a new `OUTPUT_DIR`, and move the issue to
 `docs/CHANGELOG.md` with the date and the evidence.
