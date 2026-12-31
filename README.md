@@ -66,6 +66,27 @@ the Status box below and `docs/KNOWN_ISSUES.md`. Population parameters are fixed
 >    and it measures a flux-limited ratio rather than the true completeness. Every
 >    result made so far used it. (Issue 0.)
 
+## Suggested next step: test with a mock galaxy catalogue instead of GLADE+
+
+Because GLADE+ is shallow and its completeness is not understood (Status box above), the real-data
+H0 cannot yet tell us whether the method itself works. A cleaner first test is to replace GLADE+
+with a **mock galaxy catalogue**, as the CHIMERA paper does (Borghi et al., arXiv:2312.05302: a mock
+catalogue built from the MICE simulation, complete in a known redshift range). With a mock, the
+true H0 and the true host galaxies are known and completeness is not an issue, so one can check
+whether the pipeline recovers the right H0.
+
+What this would need (not done yet; worth discussing with Will first):
+- **The mock catalogue.** A MICE-based mock was already used here in Aug 2026 to validate the
+  galaxy term (`diagnostics/validate_pointwise_catalog.py`, KNOWN_ISSUES 13). Check CHIMERA's
+  documentation / `examples/` (https://github.com/CosmoStatGW/CHIMERA) or ask its authors whether
+  it can be downloaded; it is not in this repo.
+- **Mock GW events with strain.** This pipeline starts from detector strain, while CHIMERA's mock
+  events are posterior samples. So signals from mock host galaxies (true H0 known) would have to be
+  injected into simulated or real detector noise (e.g. with jim/ripple), then run as normal events.
+- **Small code changes:** `joint_pipeline_full.py` reads `data/glade/glade_plus_clean.h5` and the
+  GLADE+ completeness file; it would need to read the mock catalogue (RA, Dec, z, z_err) and a
+  completeness that matches the mock instead.
+
 ## Layout
 
 | Folder | What is in it |

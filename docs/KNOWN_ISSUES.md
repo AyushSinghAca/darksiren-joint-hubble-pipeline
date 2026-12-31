@@ -141,8 +141,11 @@ low-H0 skew of several O3a events.
 complete region over the whole H0 prior; treat the rest as spectral sirens (background
 only) or drop them. (b) Use a deeper photo-z catalogue (e.g. DESI Legacy Surveys photo-z);
 `pointwise_catalog.py` already uses per-galaxy z_err. (c) Narrowing the H0 prior only
-hides the problem. Whatever you choose, **test on a mock** catalogue cut at z = 0.5 with
-known H0.
+hides the problem. (d) **First test the method on a mock catalogue instead of GLADE+**, as
+CHIMERA does (MICE-based mock, Borghi et al. arXiv:2312.05302): known H0, known hosts, no
+completeness problem. Needs the mock catalogue (see KNOWN_ISSUES 13 / CHIMERA's docs) and mock
+events injected into strain, since this pipeline starts from strain. See README, "Suggested
+next step". Whatever you choose, **test on a mock** catalogue (e.g. cut at z = 0.5) with known H0.
 
 ## 2. Completeness model and the catalogue-edge jump
 
