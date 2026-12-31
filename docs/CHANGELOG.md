@@ -2,6 +2,12 @@
 
 Newest first. Record every change that could affect results, with the evidence.
 
+## 2026-12-31 — CUDA libraries pinned in env/requirements.txt
+
+A fresh install from requirements.txt had no nvidia-* CUDA libraries (found by a clean-install
+test on another machine), so GPU jobs on a new account would fail. Pinned the 13 nvidia-*
+packages at the versions of the working dsgw environment. No change to results.
+
 ## 2026-12-30 — repo made portable to other accounts; HANDOFF.md folded into the other docs
 
 Slurm scripts take the conda path from `CONDA_SH` (default `~/miniforge3`); `validate_pointwise_catalog.py` takes `MICE_DATA_DIR`. Paths of the author's Tursa account removed
