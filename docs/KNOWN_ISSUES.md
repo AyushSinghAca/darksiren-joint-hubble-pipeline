@@ -141,11 +141,25 @@ low-H0 skew of several O3a events.
 complete region over the whole H0 prior; treat the rest as spectral sirens (background
 only) or drop them. (b) Use a deeper photo-z catalogue (e.g. DESI Legacy Surveys photo-z);
 `pointwise_catalog.py` already uses per-galaxy z_err. (c) Narrowing the H0 prior only
-hides the problem. (d) **First test the method on a mock catalogue instead of GLADE+**, as
-CHIMERA does (MICE-based mock, Borghi et al. arXiv:2312.05302): known H0, known hosts, no
-completeness problem. Needs the mock catalogue (see KNOWN_ISSUES 13 / CHIMERA's docs) and mock
-events injected into strain, since this pipeline starts from strain. See README, "Suggested
-next step". Whatever you choose, **test on a mock** catalogue (e.g. cut at z = 0.5) with known H0.
+hides the problem. Whatever you choose, **test on a mock** catalogue cut at z = 0.5 with
+known H0.
+
+**(d) Suggested next step: test the method on a mock galaxy catalogue instead of GLADE+.**
+Because GLADE+ is shallow and its completeness is not understood (issue 0), the real-data H0 cannot
+tell whether the method itself works. The CHIMERA paper (Borghi et al., arXiv:2312.05302) tests on a
+mock catalogue built from the MICE simulation, complete in a known redshift range. With a mock the
+true H0 and the true hosts are known and completeness is not an issue, so one can check whether this
+pipeline recovers the right H0. Not done yet; worth discussing with Will first. It needs:
+- **The mock catalogue.** A MICE-based mock was already used here in Aug 2026 to validate the galaxy
+  term (`diagnostics/validate_pointwise_catalog.py`, issue 13), but it is not in this repo. Check
+  CHIMERA's documentation / `examples/` (https://github.com/CosmoStatGW/CHIMERA) or ask its authors
+  whether it can be downloaded (not confirmed).
+- **Mock GW events with strain.** This pipeline starts from detector strain, while CHIMERA's mock
+  events are posterior samples. Signals from mock host galaxies (true H0 known) would have to be
+  injected into simulated or real detector noise (e.g. with jim/ripple) and then run as normal events.
+- **Small code changes.** `joint_pipeline_full.py` reads `data/glade/glade_plus_clean.h5` and the
+  GLADE+ completeness file; it would need to read the mock catalogue (RA, Dec, z, z_err) and a
+  completeness that matches the mock instead.
 
 ## 2. Completeness model and the catalogue-edge jump
 
